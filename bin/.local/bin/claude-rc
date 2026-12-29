@@ -79,8 +79,7 @@ cmd_start() {
     echo "  attach: claude-rc attach $(basename "$dir")   (detach with Ctrl+B then D)"
 
     # Give it a few seconds to print the session URL.
-    local i
-    for i in {1..20}; do
+    for _ in {1..20}; do
         sleep 0.5
         if cmd_url "$name" 2>/dev/null; then return 0; fi
         running "$name" || { echo "server exited early; output was:"; return 1; }
@@ -96,6 +95,7 @@ cmd_url() {
     urls="$(tmux capture-pane -p -J -t "=$name:" -S -200 \
         | grep -oE 'https://claude\.ai/code(/[A-Za-z0-9_]+|\?environment=env_[A-Za-z0-9]+)' | sort -u)" || true
     [[ -n "$urls" ]] || return 1
+    # shellcheck disable=SC2086  # split on purpose: one indented line per URL
     printf '  %s\n' $urls
 }
 
@@ -105,8 +105,7 @@ cmd_stop() {
     running "$name" || die "not running: $name"
     # Ctrl+C lets claude shut down cleanly so its sessions stay resumable (~4h).
     tmux send-keys -t "=$name:" C-c
-    local i
-    for i in {1..20}; do
+    for _ in {1..20}; do
         running "$name" || { echo "stopped $name"; return 0; }
         sleep 0.5
     done
