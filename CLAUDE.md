@@ -8,9 +8,9 @@ The GitHub repo is public. Keep secrets, tokens and private host details out of 
 
 ## This checkout is live
 
-Files in `~` are symlinks into the deployed checkout, so an edit there changes the running config immediately. Switching branch, stashing or restoring files does too. To prepare a change for review without affecting the user's shell, work in a separate worktree (`git worktree add -b <branch> <path outside the repo>`).
+Files in `~` are symlinks into the deployed checkout, so an edit there changes the running config immediately. Switching branch, stashing or restoring files does too. So make changes in a separate worktree by default (`git worktree add -b <branch> <path outside the repo>`), and edit the deployed checkout directly only when the user wants the change live at once.
 
-Do not run `./install.sh` (without `-n`) or `stow` against the user's home directory. Commit the repo change, tell the user which command deploys it, and stop: they review the diff before anything touches `~`.
+Do not run `./install.sh` without `-n`, or `stow` without `--simulate`, against the user's home directory. Commit the repo change, tell the user which command deploys it, and stop: they review the diff before anything touches `~`.
 
 ## Checking a change
 
@@ -20,10 +20,12 @@ Run what matches the files you touched, from the repo root:
 shellcheck install.sh bin/.local/bin/claude-rc   # scripts; expected to pass with no output
 bash -n bash/.bash_aliases                       # syntax-check a bash/ file (one file per call)
 git config -f git/.gitconfig --list              # the gitconfig parses
-./install.sh -n                                  # after adding, moving or removing files: simulates stow, changes nothing
+stow --simulate --target="$(mktemp -d)" <package>   # after adding, moving or removing files: lists the links, changes nothing in ~
 ```
 
-`shellcheck` reports existing warnings on the files in `bash/`; they are not a gate. There is no safe automatic check for `.vimrc` (loading it can download vim-plug) or `.tmux.conf`; say so and let the user try them.
+`./install.sh -n` simulates against the real `~`, so it is only useful in the deployed checkout. In a worktree it reports "not owned by stow" for every deployed file and aborts, which says nothing about the change. It exits 0 either way, so read its output.
+
+`shellcheck` reports existing warnings on the files in `bash/`; they are not a gate. There is no safe automatic check for `.vimrc` (loading it can download vim-plug), `.tmux.conf`, or the runtime behaviour of `claude-rc` (it starts real servers); say so and let the user try them.
 
 Commands the user runs to deploy:
 

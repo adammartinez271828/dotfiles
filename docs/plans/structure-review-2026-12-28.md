@@ -1,6 +1,6 @@
 # Structure review, 2026-12-28
 
-Follow-up work from a structural review. Items are independent and ordered by value. Read `CLAUDE.md` first; in particular, do not run `./install.sh` without `-n`, or `stow`, against the real home directory. Delete this file when its items are done or rejected.
+Follow-up work from a structural review. Items are independent and ordered by value. Read `CLAUDE.md` first; in particular, do not run `./install.sh` without `-n`, or `stow` without `--simulate`, against the real home directory. Delete this file when its items are done or rejected.
 
 ## 1. Make install.sh refuse to run on a dirty tree
 
@@ -19,11 +19,11 @@ Follow-up work from a structural review. Items are independent and ordered by va
 
 - **Problem:** "do not run install.sh or stow against the home directory" allows no exception for an agent, but only prose enforces it.
 - **Evidence:** `CLAUDE.md`, "This checkout is live"; the repo has no `.claude/settings.json` of its own.
-- **Change:** add a project-level `.claude/settings.json` at the repo root with deny rules for `stow` and for `install.sh` without `-n`. This is a different file from the untracked `~/.claude/settings.json`, and it is outside the `claude/` package, so stow never links it.
+- **Change:** add a project-level `.claude/settings.json` at the repo root with deny rules for `stow` without `--simulate` and for `install.sh` without `-n`. This is a different file from the untracked `~/.claude/settings.json`, and it is outside the `claude/` package, so stow never links it.
 - **Steps:**
   1. Confirm with the user that they want this: it also blocks an agent they explicitly ask to deploy.
-  2. Read https://code.claude.com/docs/en/permissions for the current rule syntax. Deny rules win over allow rules, so the pattern for `install.sh` must not match `./install.sh -n`.
-  3. Write the file and mention it in `CLAUDE.md` beside the prose rule.
-- **Verify:** in a new session, `./install.sh -n` is allowed and `stow --version` is denied. Do not test with a command that would deploy if the rule failed.
+  2. Read https://code.claude.com/docs/en/permissions for the current rule syntax. Deny rules win over allow rules, so the patterns must not match `./install.sh -n` or `stow --simulate`. If the syntax cannot express that, use a PreToolUse hook instead.
+  3. Write the file and mention it in `CLAUDE.md` beside the prose rule. In `README.md`, "Layout", add `.claude/` to the exception for `docs/`.
+- **Verify:** in a new session, `./install.sh -n` and `stow --simulate` are allowed. For the deny side, ask for `stow --target=<empty temporary directory> tmux`, which is harmless if the rule fails.
 - **Risk:** low. Pattern rules can be sidestepped by other spellings of a command, so keep the prose rule.
 - **Size:** one small file.
