@@ -24,7 +24,7 @@ Anything host-only from that file belongs in `~/.gitconfig.local` (see Git).
 
 ## Layout
 
-Each top-level directory is a stow package that mirrors `$HOME`:
+Each top-level directory except `docs/` is a stow package that mirrors `$HOME`:
 
 | package  | installs                                                       |
 |----------|----------------------------------------------------------------|
