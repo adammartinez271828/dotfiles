@@ -8,7 +8,7 @@
 #   claude-rc stop  [DIR|NAME]                        Ctrl+C the server (sessions resumable ~4h)
 #   claude-rc ls                                      list running servers
 #   claude-rc url   [DIR|NAME]                        print the session URL(s) shown by the server
-#   claude-rc attach [DIR|NAME]                       attach to the server's terminal (detach: Ctrl+B D)
+#   claude-rc attach [DIR|NAME]                       attach to the server's terminal (detach: Ctrl+A d)
 #   claude-rc restart [DIR|NAME]                      stop, then `claude remote-control` again in the same dir
 #
 # Flags after DIR go straight to `claude remote-control`, e.g.:
@@ -76,7 +76,7 @@ cmd_start() {
 
     tmux new-session -d -s "$name" -c "$dir" -- claude remote-control "${args[@]}"
     echo "started $name in $dir"
-    echo "  attach: claude-rc attach $(basename "$dir")   (detach with Ctrl+B then D)"
+    echo "  attach: claude-rc attach $(basename "$dir")   (detach with Ctrl+A then d)"
 
     # Give it a few seconds to print the session URL.
     for _ in {1..20}; do

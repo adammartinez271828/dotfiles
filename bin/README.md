@@ -31,7 +31,8 @@ claude-rc restart [DIR|NAME]
 claude-rc ls                                      running servers, their folders, and URLs
 claude-rc url   [DIR|NAME]                        just the URL
 claude-rc attach [DIR|NAME]                       live terminal; space = QR code, w = toggle
-                                                  spawn mode; Ctrl+B then D to detach
+                                                  spawn mode; Ctrl+A then d to detach
+                                                  (prefix set in tmux/.tmux.conf)
 ```
 
 `DIR|NAME` accepts a path, the folder's basename, or the full `rc-<folder>`
