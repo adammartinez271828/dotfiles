@@ -4,6 +4,8 @@
 #   ./install.sh        stow every package, hook ~/.bashrc, install vim plugins
 #   ./install.sh -n     dry run: show what stow would do, change nothing
 #
+# A real run refuses to start if tracked files have uncommitted changes.
+#
 # Packages mirror $HOME: bash/.bash_aliases -> ~/.bash_aliases, etc.
 # .stowrc supplies --target=~ --no-folding --verbose, so directories like
 # ~/.vim, ~/.config/git and ~/.claude/skills stay real directories and only
@@ -27,6 +29,17 @@ if ! command -v stow >/dev/null 2>&1; then
     echo "  Arch:   sudo pacman -S stow" >&2
     echo "  Debian: sudo apt install stow" >&2
     exit 1
+fi
+
+# Adopting a host file (step 3) can overwrite an uncommitted edit, and the
+# `git checkout -- .` suggested afterwards would discard the rest.
+if (( ! dry_run )); then
+    changes="$(git status --porcelain --untracked-files=no)"
+    if [ -n "$changes" ]; then
+        echo "tracked files have uncommitted changes; commit or stash your changes first:" >&2
+        echo "$changes" >&2
+        exit 1
+    fi
 fi
 
 # 1. Remove symlinks left by the old symlink-dotfiles.sh (they pointed at the
@@ -61,7 +74,7 @@ if (( dry_run )); then
 fi
 stow --adopt "${PACKAGES[@]}"
 
-if [ -n "$(git status --porcelain)" ]; then
+if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
     cat <<'MSG'
 
 NOTE: stow --adopt pulled pre-existing host files into the repo. Review them:
