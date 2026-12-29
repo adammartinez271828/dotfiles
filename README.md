@@ -15,7 +15,9 @@ cd ~/devel/dotfiles
 
 `install.sh` stows every package, appends one source line to `~/.bashrc`, and
 installs vim plugins. It never replaces `~/.bashrc` or `~/.bash_profile`;
-host-specific things (CUDA, LM Studio, ssh-agent socket) stay there.
+host-specific things (CUDA, LM Studio, ssh-agent socket) stay there. It stops
+before changing anything if tracked files have uncommitted changes, so commit or
+stash them first; the dry run works either way.
 
 If a real file already exists where a link should go (typically `~/.gitconfig`
 on a fresh host), stow adopts it into the repo so the difference is visible in
