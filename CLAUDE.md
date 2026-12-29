@@ -36,7 +36,7 @@ stow -R <package>            # one package, after adding or removing a file in i
 
 ## Conventions and invariants
 
-- **Packages mirror `~`.** `bash/.bash_aliases` becomes `~/.bash_aliases`, `git/.config/git/ignore` becomes `~/.config/git/ignore`. To add a dotfile, create it at the mirrored path inside the right package; there is no file list to update. A new package (top-level directory) must be added to `PACKAGES` in `install.sh` and to the table in `README.md`. `docs/` is not a package.
+- **Packages mirror `~`.** `bash/.bash_aliases` becomes `~/.bash_aliases`, `git/.config/git/ignore` becomes `~/.config/git/ignore`. To add a dotfile, create it at the mirrored path inside the right package; there is no file list to update. A new package (top-level directory) must be added to `PACKAGES` in `install.sh` and to the table in `README.md`.
 - **Everything inside a package gets linked into `~`.** Do not put a `CLAUDE.md` or notes in one: `bash/CLAUDE.md` would become `~/CLAUDE.md`. `bin/README.md` is excluded by `bin/.stow-local-ignore`.
 - **`.stowrc` forces `--no-folding`.** Stow links individual files and leaves `~/.vim`, `~/.config/git`, `~/.claude`, `~/.claude/skills` as real directories. This is what keeps vim-plug's `~/.vim/plugged`, anything git writes to `~/.config/git`, and Claude's credentials and history out of the repo. Never remove it.
 - **`install.sh` uses `stow --adopt`.** A pre-existing real file in `~` is moved into the repo, overwriting the repo's copy, and shows in `git status`. The intended follow-up is `git checkout -- .`, which would also discard any other uncommitted edits, so a real run exits 1 before changing anything if tracked files have staged or unstaged changes. Untracked files do not block it, and `-n` skips the check.
